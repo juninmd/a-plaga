@@ -48,6 +48,8 @@ export function startRound(g: Game) {
     p.kills = 0;
     p.streak = 0;
     p.infections = 0;
+    // Compras são por round: limpa o que foi comprado no round anterior.
+    g.owned.get(p.id)?.clear();
     g.spawnAtRandom(p);
     g.sendTo(p.id, { t: "shop", d: { ap: g.getAp(p.id), owned: [...g.owned.get(p.id)!] } });
   }
