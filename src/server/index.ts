@@ -2,7 +2,7 @@ import { createServer, type IncomingMessage } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { decodeRequestPath, resolveInside } from "./staticPath.js";
+import { decodeRequestPath, mimeType, resolveInside } from "./staticPath.js";
 import { clientIp } from "./clientIp.js";
 import { WebSocketServer, WebSocket } from "ws";
 import { Lobby, MAIN_ROOM, type Room } from "./lobby.js";
@@ -16,18 +16,6 @@ const DIST = join(import.meta.dirname, "..", "..", "dist");
 const lobby = new Lobby(botBrain);
 
 // ===== HTTP estático =====
-
-const MIME: Record<string, string> = {
-  ".html": "text/html; charset=utf-8",
-  ".js": "text/javascript; charset=utf-8",
-  ".css": "text/css; charset=utf-8",
-  ".json": "application/json",
-  ".png": "image/png",
-  ".svg": "image/svg+xml",
-  ".ico": "image/x-icon",
-  ".woff2": "font/woff2",
-  ".glb": "model/gltf-binary",
-};
 
 const server = createServer(async (req, res) => {
   try {
@@ -66,13 +54,12 @@ const server = createServer(async (req, res) => {
         return;
       }
       const body = await readFile(idx);
-      res.writeHead(200, { "content-type": MIME[".html"] });
+      res.writeHead(200, { "content-type": mimeType("index.html") });
       res.end(body);
       return;
     }
     const body = await readFile(file);
-    const ext = file.slice(file.lastIndexOf(".")).toLowerCase();
-    res.writeHead(200, { "content-type": MIME[ext] ?? "application/octet-stream" });
+    res.writeHead(200, { "content-type": mimeType(file) });
     res.end(body);
   } catch {
     res.writeHead(500);
@@ -101,7 +88,7 @@ wss.on("connection", (ws: Conn, req: IncomingMessage) => {
   // Limite por IP e total: um cliente (ou script) não derruba o servidor abrindo milhares de sockets
   const ip = clientIp(req.headers["x-forwarded-for"], req.socket.remoteAddress);
   const open = connsByIp.get(ip) ?? 0;
-  if (open >= MAX_CONN_PER_IP || wss.clients.size > MAX_CONN_TOTAL) {
+  if (open >= MAX_CONN_PER_IP || wss.clients.size >= MAX_CONN_TOTAL) {
     ws.close(1013, "too many connections");
     return;
   }

@@ -241,6 +241,7 @@ export function updatePickups(g: Game) {
   for (const p of g.players) {
     if (!p.alive) continue;
     for (const pk of g.pickups) {
+      if (pk.until <= g.serverTime) continue;
       if (distance(p.pos, pk.pos) >= 1.6) continue;
       pk.until = 0;
       if (p.team === "human") {

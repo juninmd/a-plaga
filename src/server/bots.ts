@@ -19,19 +19,16 @@ const PATROL: Vec3[] = [
   { x: worldX(22), y: 0, z: worldZ(16) },
 ];
 
-let pathsThisTick = 0;
-let lastTickTime = -1;
-
 function visible(a: Entity, b: Entity): boolean {
   return lineOfSight(eyePos(a), { x: b.pos.x, y: b.pos.y + 1, z: b.pos.z }, MAP.boxes);
 }
 
 /** Próximo waypoint na direção de `goal`, recalculando o A* quando necessário (limitado por tick). */
-function nextWaypoint(e: Entity, state: BotState, goal: Vec3, time: number): Vec3 | null {
+function nextWaypoint(game: Game, e: Entity, state: BotState, goal: Vec3, time: number): Vec3 | null {
   const goalKey = cellKey(goal);
   const stale = state.pathAt == null || time - state.pathAt > PATH_REFRESH || state.pathGoal !== goalKey || !state.path?.length;
-  if (stale && pathsThisTick < MAX_PATHS_PER_TICK) {
-    pathsThisTick++;
+  if (stale && game.botPathsThisTick < MAX_PATHS_PER_TICK) {
+    game.botPathsThisTick++;
     state.path = findPath(e.pos, goal);
     state.pathAt = time;
     state.pathGoal = goalKey;
@@ -70,9 +67,9 @@ export const botBrain = {
   think(e: Entity, game: Game) {
     if (!e.alive) return;
     const time = game.serverTime;
-    if (time !== lastTickTime) {
-      lastTickTime = time;
-      pathsThisTick = 0;
+    if (game.botPathsTick !== time) {
+      game.botPathsTick = time;
+      game.botPathsThisTick = 0;
     }
     const state = e.botState!;
     const others = game.players.filter((p) => p.id !== e.id && p.alive);
@@ -107,7 +104,7 @@ function thinkZombie(e: Entity, game: Game, state: BotState, others: Entity[], t
     steerTo(e, state, best.pos, Math.cos(lookAtYaw(e.pos, best.pos)) * state.strafeDir * 0.3);
   } else {
     const goal = los ? best.pos : state.lastKnown ?? best.pos;
-    const wp = nextWaypoint(e, state, goal, time);
+    const wp = nextWaypoint(game, e, state, goal, time);
     steerTo(e, state, wp ?? best.pos, 0);
   }
   e.pitch = 0;
@@ -169,7 +166,7 @@ function thinkHuman(e: Entity, game: Game, state: BotState, others: Entity[], ti
     // Recua para o spawn (ou aliado mais próximo) sem parar de atirar
     const ally = others.filter((o) => o.team === "human").sort((a, b) => distance(a.pos, e.pos) - distance(b.pos, e.pos))[0];
     const safe = ally && distance(ally.pos, e.pos) > 4 ? ally.pos : MAP.spawns[0].pos;
-    const wp = nextWaypoint(e, state, safe, time);
+    const wp = nextWaypoint(game, e, state, safe, time);
     if (wp) steerTo(e, state, wp, 0);
     aimAndShoot(e, target ?? nearest, target != null);
     return;
@@ -202,7 +199,7 @@ function thinkHuman(e: Entity, game: Game, state: BotState, others: Entity[], ti
       goal = PATROL[state.patrolIdx];
     }
   }
-  const wp = nextWaypoint(e, state, goal, time);
+  const wp = nextWaypoint(game, e, state, goal, time);
   if (wp) steerTo(e, state, wp, 0);
   e.pitch = 0;
 }
