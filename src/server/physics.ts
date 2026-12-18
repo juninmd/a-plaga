@@ -300,7 +300,8 @@ function sphereRay(cx: number, cy: number, cz: number, r: number, o: Vec3, d: Ve
   const sq = Math.sqrt(disc);
   const t1 = -b - sq;
   if (t1 > 0) return t1;
-  return -b + sq;
+  const t2 = -b + sq;
+  return t2 > 0 ? t2 : Infinity;
 }
 
 export function lineOfSight(a: Vec3, b: Vec3, boxes: Aabb[]): boolean {

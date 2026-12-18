@@ -78,6 +78,8 @@ export class Game {
   serverTime = 0;
   roundNumber = 0;
   announcedLastZombie = false;
+  botPathsTick = -1;
+  botPathsThisTick = 0;
   lastMode: GameMode | null = null;
   nextId = 1;
   nextPickupId = 1;
@@ -136,7 +138,7 @@ export class Game {
     if (!e.isBoss) {
       const pref = CLASS_INDEX[e.preferredClass];
       const want = pref && pref.side === e.team ? pref.id : e.team === "zombie" ? "classic" : "assault";
-      if (want !== e.classId) this.applyClass(e, want);
+      this.applyClass(e, want);
     }
     this.relocate(e);
     e.pitch = 0;

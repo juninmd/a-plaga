@@ -121,7 +121,7 @@ export function damage(g: Game, target: Entity, source: Entity, baseDmg: number,
   target.vel.x += (dx / len) * kb;
   target.vel.z += (dz / len) * kb;
 
-  if (source.team === "human" && !source.isBot) {
+  if (source.team === "human" && !source.isBot && source.id !== target.id) {
     const gain = Math.floor(dmg / BALANCE.apDamageDiv);
     if (gain > 0) g.addAp(source.id, gain);
   }
@@ -142,32 +142,37 @@ export function damage(g: Game, target: Entity, source: Entity, baseDmg: number,
 export function killEntity(g: Game, target: Entity, source: Entity, headshot: boolean) {
   target.alive = false;
   target.deaths++;
-  source.kills++;
-  source.streak++;
+  const selfKill = source.id === target.id;
+  if (!selfKill) {
+    source.kills++;
+    source.streak++;
+  }
   g.fx.push({ kind: "death", pos: { ...target.pos }, color: target.team === "zombie" ? 0x4caf50 : 0xff5252, src: source.id, dst: target.id });
 
   if (target.team === "zombie") g.dropAmmoPack({ x: target.pos.x, y: 0, z: target.pos.z });
 
-  let streakLabel: string | undefined;
-  for (const s of STREAKS) if (source.streak === s.kills) streakLabel = s.label;
+  if (!selfKill) {
+    let streakLabel: string | undefined;
+    for (const s of STREAKS) if (source.streak === s.kills) streakLabel = s.label;
 
-  const entry = {
-    killer: source.name,
-    victim: target.name,
-    weapon: WEAPONS[source.weapon]?.name ?? "Garra",
-    headshot,
-    streak: source.streak,
-    streakLabel,
-  };
-  g.kills.push(entry);
+    const entry = {
+      killer: source.name,
+      victim: target.name,
+      weapon: WEAPONS[source.weapon]?.name ?? "Garra",
+      headshot,
+      streak: source.streak,
+      streakLabel,
+    };
+    g.kills.push(entry);
 
-  if (!source.isBot) g.addAp(source.id, target.team === "zombie" ? BALANCE.apKillZombie : BALANCE.apKillHuman);
+    if (!source.isBot) g.addAp(source.id, target.team === "zombie" ? BALANCE.apKillZombie : BALANCE.apKillHuman);
+  }
 
-  if (target.classId === "boomer") explodeAt(g, target.pos, 4.5, 40, target.team, source);
+  if (target.classId === "boomer") explodeAt(g, target.pos, 4.5, 40, target.team, target);
 
   const canInfect = g.round.mode !== "swarm" && g.round.mode !== "armageddon";
   if (target.team === "human" && canInfect) {
-    infect(g, target, source, false);
+    infect(g, target, selfKill ? null : source, false);
     g.broadcastChat(`${target.name} se juntou à horda.`, true, 0x00e676);
   }
   target.respawnAt = now() + BALANCE.respawnDelay;
