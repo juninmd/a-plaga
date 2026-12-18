@@ -394,13 +394,13 @@ function frame() {
     if (id !== state.id) renderer.setPlayerPose(id, pose.pos.x, pose.pos.y, pose.pos.z, pose.yaw, pose.pitch);
   }
 
-  // Jogador local: predição a cada frame com a entrada atual
+  // Jogador local: predição a cada frame com a entrada atual (uma leitura só para predição + viewmodel)
+  const input = buildInput();
   let speed = me?.speed ?? 0;
   let airborne = !!me && me.pos.y > 0.15;
   if (me) {
     let px = me.pos.x, py = me.pos.y, pz = me.pos.z;
     if (me.alive) {
-      const input = buildInput();
       predictor.step(input, look.yaw, dt);
       px = predictor.pos.x; py = predictor.pos.y; pz = predictor.pos.z;
       speed = predictor.speed;
@@ -409,7 +409,7 @@ function frame() {
     const eye = (crouching ? 1.0 : 1.6) * me.scale;
     camPos.set(px, py + eye, pz);
     renderer.setLocalCamera(camPos, look.yaw, look.pitch);
-    setPredictedPos({ x: px, y: py, z: pz });
+    setPredictedPos(px, py, pz);
     if (window.__camSamples.length < 400) window.__camSamples.push(px, pz);
     if (me.alive && speed > 1 && !airborne) audio.footstep(speed, me.team === "zombie", 0.8);
   }
@@ -418,7 +418,6 @@ function frame() {
     updateRadar(look.yaw);
     updateCompass(look.yaw);
   }
-  const inp = buildInput();
   renderer.frame({
     moving: moving && speed > 0.5,
     reloading: me?.reloading === true,
@@ -427,8 +426,8 @@ function frame() {
     speed,
     lookDYaw: look.yaw - prevYaw,
     lookDPitch: look.pitch - prevPitch,
-    strafe: inp.moveX,
-    forward: inp.moveY,
+    strafe: input.moveX,
+    forward: input.moveY,
     airborne,
   });
   prevYaw = look.yaw;
