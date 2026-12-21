@@ -5,6 +5,12 @@ Jogo 3D multiplayer no navegador inspirado no **Zombie Plague 5.0** do
 
 > "A infecção tem voz." — identidade herdada do GAME_DESIGN.md dos addons.
 
+## Prints atuais
+
+![Partida em andamento com HUD, viewmodel e zumbis](docs/screenshots/atual-game.png)
+
+![Menu inicial com sala pública e código privado](docs/screenshots/atual-menu.png)
+
 ## Como jogar
 
 Abra o link, digite seu nome e entre. O servidor roda 20 ticks/s com
@@ -120,6 +126,18 @@ npm run typecheck    # typecheck client + server
 npm run play         # build + servidor, imprime o endereço da rede local
 npm run start:lan    # só o servidor de rede local (usado por play)
 ```
+
+## CI
+
+Workflows em `.github/workflows/` usam os reusables do `juninmd/base-actions@main`:
+
+- `validate.yml` — build, typecheck e testes em `pull_request` e push (`reusable-validate.yml`)
+- `sast.yml` — SAST no filesystem (`reusable-sast.yml`)
+- `security.yml` — varredura de segredos no histórico (`reusable-security-scan.yml`)
+- `comments-scan.yml` — segredos em issues, PRs, reviews e comentários (`reusable-comments-scan.yml`)
+- `deploy.yml` — build e push da imagem para o GHCR
+
+Todos os workflows declaram `permissions:` explícito e `concurrency` nos fluxos de PR; actions de terceiros ficam fixadas por SHA.
 
 ## Deploy
 
