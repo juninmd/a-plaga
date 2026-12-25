@@ -46,13 +46,6 @@ canvas { display: block; }
   padding: 12px;
 }
 
-#menu {
-  background:
-    radial-gradient(ellipse at 50% 120%, rgba(0, 230, 118, 0.12), transparent 60%),
-    linear-gradient(180deg, #1a140d 0%, #2a2118 45%, #3b2f1f 100%);
-  backdrop-filter: none;
-}
-
 .menu-card {
   background: linear-gradient(180deg, rgba(14, 22, 17, 0.96) 0%, rgba(8, 14, 10, 0.96) 100%);
   border: 1px solid #2c4a35;
@@ -63,65 +56,6 @@ canvas { display: block; }
   width: min(440px, 100%);
   box-shadow: 0 0 60px rgba(0, 230, 118, 0.12), 0 20px 60px rgba(0, 0, 0, 0.6);
 }
-
-.menu-card h1 {
-  font-family: var(--font-hud);
-  font-size: 56px;
-  letter-spacing: 8px;
-  color: #e8f5e9;
-  line-height: 1;
-}
-
-.menu-card .plague {
-  color: var(--plague);
-  text-shadow: 0 0 24px rgba(0, 230, 118, 0.7);
-}
-
-.menu-card .sub {
-  margin: 8px 0 22px;
-  color: #8aa092;
-  font-size: 12px;
-  letter-spacing: 3px;
-}
-
-.menu-card input {
-  display: block;
-  width: 100%;
-  padding: 12px 14px;
-  margin-bottom: 14px;
-  background: #0d1511;
-  border: 1px solid #2c4a35;
-  border-radius: 8px;
-  color: #dce8e0;
-  font-size: 16px;
-  text-align: center;
-  outline: none;
-}
-.menu-card input:focus { border-color: var(--plague); }
-
-.menu-card button {
-  width: 100%;
-  padding: 14px;
-  background: linear-gradient(180deg, #00c853 0%, #009624 100%);
-  border: none;
-  border-radius: 8px;
-  color: #fff;
-  font-family: var(--font-hud);
-  font-size: 20px;
-  letter-spacing: 3px;
-  cursor: pointer;
-  transition: transform 0.1s, box-shadow 0.2s;
-}
-.menu-card button:hover { transform: translateY(-1px); box-shadow: 0 4px 24px rgba(0, 230, 118, 0.4); }
-
-.menu-card .controls {
-  margin-top: 18px;
-  font-size: 12px;
-  color: #8aa092;
-  line-height: 1.8;
-}
-.menu-card .controls b { color: #cfe3d5; font-family: var(--font-hud); letter-spacing: 1px; }
-.menu-card .tip { margin-top: 12px; font-size: 11px; color: #5d7266; }
 
 /* ===== HUD ===== */
 
@@ -544,35 +478,6 @@ body.mobile #round-time { font-size: 24px; }
   #rotate-hint { display: flex; }
 }
 
-/* ===== Lobby / online ===== */
-
-.menu-card .lobby { margin-top: 18px; text-align: left; }
-.lobby-head {
-  display: flex; justify-content: space-between; align-items: center;
-  font-family: var(--font-hud); font-size: 13px; letter-spacing: 3px; color: #8aa092; margin-bottom: 6px;
-}
-.menu-card button.ghost {
-  width: auto; padding: 8px 12px; font-size: 13px; letter-spacing: 2px;
-  background: rgba(0, 230, 118, 0.08); border: 1px solid #2c4a35; color: #b9d8c4;
-}
-.menu-card button.ghost:hover { background: rgba(0, 230, 118, 0.18); box-shadow: none; }
-.rooms-list { max-height: 148px; overflow-y: auto; border: 1px solid #1f3327; border-radius: 8px; background: #0b120e; }
-.room-row {
-  display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 10px;
-  padding: 8px 10px; border-bottom: 1px solid #16241b; font-size: 13px;
-}
-.room-row:last-child { border-bottom: 0; }
-.room-row .rname { color: #dce8e0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.room-row .rname small { display: block; color: #5d7266; font-size: 10px; letter-spacing: 1px; }
-.room-row .rcount { color: #8aa092; font-family: var(--font-hud); letter-spacing: 1px; }
-.room-row .rcount.full { color: #ff7043; }
-.room-row button { padding: 6px 12px; font-size: 12px; }
-.room-empty { padding: 14px; text-align: center; color: #5d7266; font-size: 12px; }
-.lobby-actions { display: flex; gap: 8px; margin-top: 10px; align-items: stretch; justify-content: space-between; }
-.code-join { display: flex; gap: 6px; }
-.code-join input { width: 96px; margin: 0; padding: 8px; font-size: 14px; letter-spacing: 3px; text-transform: uppercase; }
-.lobby-error { margin-top: 8px; color: #ff8a80; font-size: 12px; text-align: center; }
-
 #ping-box { display: flex; align-items: center; gap: 6px; font: 12px monospace; color: #cfe3d5; margin-top: 6px; text-shadow: 0 1px 2px #000; }
 #ping-dot { width: 8px; height: 8px; border-radius: 50%; background: #66bb6a; box-shadow: 0 0 6px currentColor; }
 #ping-box.mid #ping-dot { background: #ffca28; }
@@ -582,9 +487,6 @@ body.mobile #round-time { font-size: 24px; }
 .score-room b { color: #e8f5e9; }
 @media (max-height: 520px) {
   .menu-card { padding: 14px 20px; }
-  .menu-card h1 { font-size: 36px; }
-  .menu-card .controls, .menu-card .tip { display: none; }
-  .rooms-list { max-height: 80px; }
 }
 
 /* ===== HUD v2 — layout moderno (radar, bússola, barras segmentadas) ===== */

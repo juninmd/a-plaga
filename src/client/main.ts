@@ -24,6 +24,7 @@ import { net } from "./net";
 import { updateCompass, updateRadar } from "./radar";
 import { setPredictedPos } from "./predictedPos";
 import { roomFromUrl, roomLink, setupLobby, showLobbyError } from "./lobby";
+import { menuCamera, menuHorde } from "./menuScene";
 import { createRenderer, IS_MOBILE, type Renderer } from "./render/renderer";
 import { preloadWeaponModels } from "./render/models/gltf";
 import { preloadCharacterModels } from "./render/models/characters";
@@ -88,7 +89,7 @@ let inGame = false;
 
 function setMenuBusy(busy: boolean) {
   for (const id of ["join-btn", "create-room-btn", "join-code-btn"]) ($(id) as HTMLButtonElement).disabled = busy;
-  $("join-btn").textContent = busy ? "ENTRANDO…" : urlRoom ? `ENTRAR NA SALA ${urlRoom}` : "JOGAR AGORA";
+  $("join-btn").textContent = busy ? "Entrando…" : urlRoom ? `Entrar na sala ${urlRoom}` : "Jogar agora";
 }
 
 /** Pede entrada ao servidor; o menu só fecha quando o welcome chega (sala cheia/inexistente volta com erro). */
@@ -97,13 +98,13 @@ async function requestJoin(opts: Omit<JoinPayload, "name">) {
   joining = true;
   showLobbyError("");
   setMenuBusy(true);
-  $("join-btn").textContent = "CARREGANDO ARMAS…";
+  $("join-btn").textContent = "Carregando armas…";
   await modelsReady; // nunca rejeita: arma sem GLB cai no modelo procedural
   const name = ($("name-input") as HTMLInputElement).value.trim() || "Jogador";
   localStorage.setItem("a-plaga-name", name);
   audio.init();
   audio.resume();
-  $("join-btn").textContent = "ENTRANDO…";
+  $("join-btn").textContent = "Entrando…";
   net.join({ name, ...opts });
 }
 
@@ -371,6 +372,26 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
+// Menu: passeio pelo mapa real. Com movimento reduzido no sistema, fica no primeiro plano, parado.
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+let menuTime = 1;
+let hordeReady = false;
+
+function menuFrame(dt: number) {
+  const walking = !reducedMotion.matches;
+  if (walking) menuTime += dt;
+  const cam = menuCamera(menuTime);
+  camPos.set(cam.x, cam.y, cam.z);
+  renderer.setLocalCamera(camPos, cam.yaw, cam.pitch);
+  renderer.setFlashlight(true); // o primeiro snapshot devolve a lanterna ao jogador
+  $("menu").style.setProperty("--cut", walking ? cam.cut.toFixed(2) : "0");
+  if (!hordeReady) return;
+  for (const z of menuHorde(menuTime, walking)) {
+    renderer.upsertPlayer(z);
+    renderer.setPlayerPose(z.id, z.pos.x, z.pos.y, z.pos.z, z.yaw, z.pitch);
+  }
+}
+
 function frame() {
   const nowMs = performance.now();
   const dt = Math.min(0.1, (nowMs - lastFrame) / 1000);
@@ -384,6 +405,7 @@ function frame() {
   }
 
   decayRecoil(dt);
+  if (!inGame) menuFrame(dt);
   const me = state.me;
   const crouching = isCrouching();
   const moving = isMoving();
@@ -439,6 +461,9 @@ function frame() {
 
 // Baixa os GLB das armas enquanto o jogador digita o nome
 const modelsReady = Promise.all([preloadWeaponModels(), preloadCharacterModels()]);
+void modelsReady.then(() => {
+  hordeReady = !inGame;
+});
 
 const urlRoom = roomFromUrl();
 setMenuBusy(false);

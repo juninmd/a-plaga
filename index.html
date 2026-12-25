@@ -5,11 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <meta name="theme-color" content="#0a0f0d" />
     <title>A PRAGA — Zombie Plague 3D</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Ctext y=%2714%27 font-size=%2714%27%3E%F0%9F%A7%9F%3C/text%3E%3C/svg%3E" />
+    <meta name="description" content="Jogo 3D multiplayer no navegador: sobreviva à infecção ou espalhe a praga." />
+    <link rel="icon" type="image/svg+xml" href="/emblem.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@900&family=Rajdhani:wght@500;600;700&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/src/client/style.css" />
+    <link rel="stylesheet" href="/src/client/menu.css" />
   </head>
   <body>
     <div id="app"></div>
@@ -87,38 +90,52 @@
       </div>
     </div>
 
-    <!-- Menu inicial -->
+    <!-- Menu inicial: o mapa vivo aparece atrás (src/client/menuScene.ts) -->
     <div id="menu" class="overlay">
-      <div class="menu-card">
-        <h1>A <span class="plague">PRAGA</span></h1>
-        <p class="sub">ZOMBIE PLAGUE 3D · de_plague2</p>
-        <input id="name-input" type="text" maxlength="24" placeholder="Seu nome" autocomplete="off" />
-        <button id="join-btn">JOGAR AGORA</button>
-        <div class="lobby">
-          <div class="lobby-head"><span>SALAS ONLINE</span><button id="rooms-refresh" class="ghost" title="Atualizar">↻</button></div>
+      <main class="home">
+        <header class="brand">
+          <img class="emblem" src="/emblem.svg" alt="" width="72" height="72" />
+          <h1>A Praga</h1>
+          <p>Sobreviva à infecção. Ou espalhe.</p>
+        </header>
+        <section class="play" aria-label="Jogar">
+          <label for="name-input">Seu nome</label>
+          <input id="name-input" type="text" maxlength="24" placeholder="Jogador" autocomplete="off" />
+          <button id="join-btn">Jogar agora</button>
+        </section>
+        <section class="lobby" aria-labelledby="rooms-title">
+          <div class="lobby-head">
+            <h2 id="rooms-title">Salas online</h2>
+            <button id="rooms-refresh" class="ghost" aria-label="Atualizar salas" title="Atualizar">↻</button>
+          </div>
           <div id="rooms-list" class="rooms-list"><div class="room-empty">Procurando salas…</div></div>
           <div class="lobby-actions">
-            <button id="create-room-btn" class="ghost">+ SALA PRIVADA</button>
+            <button id="create-room-btn" class="ghost">Criar sala privada</button>
             <div class="code-join">
-              <input id="room-code-input" type="text" maxlength="8" placeholder="CÓDIGO" autocomplete="off" spellcheck="false" />
-              <button id="join-code-btn" class="ghost">ENTRAR</button>
+              <input id="room-code-input" type="text" maxlength="8" placeholder="CÓDIGO" aria-label="Código da sala" autocomplete="off" spellcheck="false" />
+              <button id="join-code-btn" class="ghost">Entrar</button>
             </div>
           </div>
-          <div id="lobby-error" class="lobby-error hidden"></div>
-        </div>
-        <div class="controls" id="tip-desktop">
-          <div><b>WASD</b> mover · <b>Espaço</b> pular · <b>Ctrl</b> agachar</div>
-          <div><b>Mouse 1</b> atirar · <b>Mouse 2</b> zoom · <b>R</b> recarregar</div>
-          <div><b>1 2 3</b> / roda trocar arma · <b>E</b> habilidade · <b>F</b> lanterna</div>
-          <div><b>B</b> comprar · <b>Tab</b> placar · <b>Enter</b> chat</div>
-        </div>
-        <div class="controls hidden" id="tip-touch">
-          <div>Analógico esquerdo: mover · Arraste à direita: mirar</div>
-          <div>◉ atirar · ▲ pular · ▼ agachar · R recarregar</div>
-          <div>⚡ habilidade · ⇄ trocar arma · ◎ zoom · $ comprar</div>
-        </div>
-        <p class="tip">Modo: qualquer navegador — no celular use paisagem.</p>
-      </div>
+          <div id="lobby-error" class="lobby-error hidden" role="alert"></div>
+        </section>
+      </main>
+      <aside class="controls" id="tip-desktop" aria-label="Controles">
+        <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> mover</span>
+        <span><kbd>Espaço</kbd> pular</span>
+        <span><kbd>Ctrl</kbd> agachar</span>
+        <span><kbd>Botão direito</kbd> zoom</span>
+        <span><kbd>R</kbd> recarregar</span>
+        <span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> armas</span>
+        <span><kbd>E</kbd> habilidade</span>
+        <span><kbd>F</kbd> lanterna</span>
+        <span><kbd>B</kbd> comprar</span>
+        <span><kbd>Tab</kbd> placar</span>
+        <span><kbd>Enter</kbd> chat</span>
+      </aside>
+      <aside class="controls hidden" id="tip-touch" aria-label="Controles">
+        <span>Esquerda move, direita mira.</span>
+        <span>Jogue com o celular deitado.</span>
+      </aside>
     </div>
 
     <!-- Menu de compra estilo CS -->
