@@ -3,6 +3,7 @@ import { lockPointer, unlockPointer } from "./input";
 import { net } from "./net";
 import { esc } from "./hud";
 import { state } from "./state";
+import { IS_MOBILE } from "./render/textures";
 import { EXTRA_ITEMS, HUMAN_CLASSES, ZOMBIE_CLASSES, type ClassDef, type ItemDef } from "../shared/balance";
 import { WEAPONS, type WeaponDef } from "../shared/weapons";
 
@@ -49,6 +50,15 @@ export function toggleShop(force?: boolean) {
   } else {
     lockPointer();
   }
+}
+
+/** Botões do cartão e toque fora dele: no celular não há B, 0 nem Esc para voltar ou fechar. */
+export function setupShop() {
+  $("shop-back").addEventListener("click", () => shopDigit(0));
+  $("shop-close").addEventListener("click", () => toggleShop(false));
+  $("shop").addEventListener("click", (e) => {
+    if (e.target === e.currentTarget) toggleShop(false);
+  });
 }
 
 /** Dígito pressionado com o menu aberto. Retorna true se foi consumido. */
@@ -133,14 +143,15 @@ export function renderShop() {
   $("shop-ap").textContent = String(state.ap);
   const list = $("shop-list");
   list.innerHTML = "";
+  $("shop-back").classList.toggle("hidden", !current);
   if (!current) {
     $("shop-title").textContent = "COMPRAR";
-    $("shop-hint").textContent = "Dígito escolhe · 0/Esc fecha";
+    $("shop-hint").textContent = IS_MOBILE ? "Toque para escolher" : "Dígito escolhe · 0/Esc fecha";
     for (const c of categories()) list.appendChild(rowEl(c.key, c.label, "", false, false, () => shopDigit(c.key)));
     return;
   }
   $("shop-title").textContent = current.label.toUpperCase();
-  $("shop-hint").textContent = "0. Voltar · B/Esc fechar";
+  $("shop-hint").textContent = IS_MOBILE ? "Toque para comprar · ‹ volta" : "0. Voltar · B/Esc fechar";
   currentRows().forEach((r, i) => list.appendChild(rowEl(i + 1, r.label, r.meta, r.disabled, r.selected, r.action)));
 }
 

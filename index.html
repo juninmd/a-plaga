@@ -124,7 +124,12 @@
     <!-- Menu de compra estilo CS -->
     <div id="shop" class="overlay hidden">
       <div class="buy-card">
-        <div class="buy-head"><span id="shop-title">COMPRAR</span><span class="ap">$ <span id="shop-ap">0</span></span></div>
+        <div class="buy-head">
+          <button id="shop-back" class="card-btn hidden" type="button" aria-label="Voltar às categorias">‹</button>
+          <span id="shop-title">COMPRAR</span>
+          <span class="ap">$ <span id="shop-ap">0</span></span>
+          <button id="shop-close" class="card-btn" type="button" aria-label="Fechar o menu de compra">✕</button>
+        </div>
         <div id="shop-list"></div>
         <div class="buy-foot"><span id="shop-hint">0. Voltar · B/Esc fechar</span></div>
       </div>
@@ -132,6 +137,7 @@
 
     <div id="scoreboard" class="overlay hidden">
       <div class="score-card">
+        <button id="score-close" class="card-btn" type="button" aria-label="Fechar o placar">✕</button>
         <h2 id="score-title">PLACAR</h2>
         <div id="score-room" class="score-room"></div>
         <table id="score-table">

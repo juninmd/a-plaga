@@ -9,6 +9,7 @@ import {
   renderScore,
   setChat,
   setNetStatus,
+  setupScore,
   showCenter,
   showStreak,
   submitChat,
@@ -27,7 +28,7 @@ import { roomFromUrl, roomLink, setupLobby, showLobbyError } from "./lobby";
 import { createRenderer, IS_MOBILE, type Renderer } from "./render/renderer";
 import { preloadWeaponModels } from "./render/models/gltf";
 import { preloadCharacterModels } from "./render/models/characters";
-import { renderShop, shopDigit, toggleShop } from "./shop";
+import { renderShop, setupShop, shopDigit, toggleShop } from "./shop";
 import { decayRecoil, registerShot, state } from "./state";
 import { setupTouch } from "./touch";
 import type { JoinPayload, PlayerState, RoomInfo, ServerMsg, ServerSnapshot, WeaponSlot } from "../shared/protocol";
@@ -125,6 +126,8 @@ function enterGame(room: RoomInfo) {
     onReload,
     onFire,
   });
+  setupShop();
+  setupScore();
   if (IS_MOBILE) setupTouch({ toggleShop: () => toggleShop(), toggleScore: () => toggleScore(), onSwitch, onReload });
   showRoom(room);
 }
@@ -450,6 +453,7 @@ setupLobby({ join: (p) => void requestJoin(p) });
 if (IS_MOBILE) {
   $("tip-desktop").classList.add("hidden");
   $("tip-touch").classList.remove("hidden");
+  $("spawn-hint").textContent = "$ comprar armas · ⇄ trocar";
   document.body.classList.add("mobile");
 }
 const saved = localStorage.getItem("a-plaga-name");
