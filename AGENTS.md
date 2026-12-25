@@ -1,41 +1,59 @@
 # AGENTS.md
 
-A Plaga: multiplayer browser game with a Vite/TypeScript client and a Node WebSocket server (`/ws`). The server also serves the built client on port 8080.
-
-## Stack
-
-- TypeScript (client, server and shared code), Vite, Vitest
-- Node 24 at runtime (`Dockerfile`), `ws` for WebSocket
-- Docker image published to GHCR by `.github/workflows/deploy.yml`
+A Praga: multiplayer 3D browser game. A Vite/Three.js client and an authoritative Node WebSocket server share map, movement and weapon code. The UI, the docs and the in-game text are in Brazilian Portuguese.
 
 ## Commands
 
 ```bash
 npm ci
-npm run dev          # Vite client; proxies /ws and /rooms to :8080, so run the server too
-npm start            # server on :8080 (serves dist/ and /ws); needs npm run build first
-npm run build        # tsc for the server, then vite build
-npm run play         # build + server; prints http://<LAN-IP>:8080 for other devices
+npm run build        # tsc for the server (dist-server/), then vite build (dist/)
+npm start            # :8080, serves dist/ and /ws; needs the build
+npm run dev          # Vite on :5173; proxies /ws and /rooms to :8080, so keep npm start running
 npm run typecheck    # client and server
-npm test             # vitest run
+npm test             # vitest run, about 2 s
+npx vitest run test/loadout.test.ts   # one suite
+npm run play         # build + server + LAN address
 ```
 
-Visual checks with `npm run dev`: `/dev-viewer.html` (skins) and `/dev-viewmodel.html` (first person).
+Before a PR: `npm run typecheck && npm test && npm run build`. For anything visible, also open the game: `/dev-viewer.html` shows the characters and `/dev-viewmodel.html?w=m4a1&c=assault` the first person view.
 
-## Structure
+## Where things live
 
-- `src/client/` - game client (rendering, input, HUD, lobby)
-- `src/server/` - WebSocket server, rooms, bots, limits per IP and total
-- `src/shared/` - code used by both sides (map, physics, loadout)
-- `test/` - Vitest suites, one per game system
-- `scripts/` - `lan.mjs` (used by `play` and `start:lan`), `ws-smoke*.mjs` (manual WebSocket smoke tests)
-- `docs/` - research notes (`PESQUISA*.md`, `ONLINE.md`) and screenshots
-- `public/` - game assets; `dev-viewer*.html` - dev viewers
+| Change | File |
+|---|---|
+| Classes, items, AP economy, round modes, killstreaks | `src/shared/balance.ts` |
+| Weapon damage, spread, recoil | `src/shared/weapons.ts` |
+| Movement (server and client prediction) | `src/shared/movement.ts` |
+| Map geometry and spawns | `src/shared/map.ts` |
+| Network messages | `src/shared/protocol.ts` |
+| Game tick, buying, spawning | `src/server/game.ts` |
+| Hits, abilities, projectiles | `src/server/combat.ts`, `abilities.ts`, `physics.ts` |
+| Rounds, narrator lines | `src/server/rounds.ts`, `narrator.ts` |
+| Rooms, HTTP routes, connection limits | `src/server/lobby.ts`, `index.ts` |
+| Bots and pathfinding | `src/server/bots.ts`, `nav.ts` |
+| HUD, buy menu, touch controls | `src/client/hud.ts`, `shop.ts`, `touch.ts`, `style.css` |
+| Scene, lights, characters, viewmodel | `src/client/render/` |
+
+Longer notes: `docs/MECANICAS.md` (rules and visuals), `docs/ONLINE.md` (architecture and hosting), `docs/PESQUISA*.md` (asset research).
+
+## Gotchas
+
+- `src/shared/movement.ts` runs on both sides. A fork of that logic in the client or the server makes players rubber-band.
+- The server is authoritative: validate every client message there. The client only predicts and draws.
+- Server and shared code compile as NodeNext, so imports need the `.js` extension.
+- Vitest runs in the `node` environment, with no DOM. Client tests stub only what they touch.
+- Every control needs a touch path too. `body.mobile` in `style.css` is the phone layout; check it at 844 x 390 and 667 x 375.
+- Rooms live in process memory: run one instance only.
+- Per-IP limits read the last `X-Forwarded-For` entry; earlier ones can be forged by the client.
+- `scripts/ws-smoke*.mjs` are manual and always connect to `localhost:8080`.
+- Server env vars: `PORT`, `MAX_CONN_PER_IP`, `MAX_CONN_TOTAL`.
+- Models under `public/models` have their own licences (README, Créditos). Record the source of any new asset there.
 
 ## Conventions
 
-- Commits: conventional prefix with scope, as in `fix(server): ...`, with the PR number in the subject.
-- CI: `validate.yml` calls the reusable validate workflow from `juninmd/base-actions`; `sast.yml` and `security.yml` run SAST and gitleaks.
+- Conventional commits with scope: `fix(server): ...`.
+- A push to `master` publishes the Docker image (`deploy.yml`).
+- `validate.yml` calls the reusable workflow in `juninmd/base-actions`; `sast.yml`, `security.yml` and `comments-scan.yml` scan code, history and comments.
 
 <!-- base-actions-main-policy -->
 ## GitHub Actions — padrão obrigatório (@main)
@@ -48,9 +66,3 @@ Visual checks with `npm run dev`: `/dev-viewer.html` (skins) and `/dev-viewmodel
 - PRs cujos checks não iniciam por billing/spending limit são mesclados pelo bot central
   `juninmd/base-actions/.github/workflows/auto-merge-billing-blocked.yml`.
   Para impedir o merge automático de um PR, aplique a label `do-not-merge`.
-
-## Gotchas
-
-- Runtime env vars (names only): `PORT` (8080 in the image), `MAX_CONN_PER_IP`, `MAX_CONN_TOTAL`. Per-IP limits use the proxy's X-Forwarded-For entry.
-- Run the server (`npm start`) while using `npm run dev`; the client proxy needs it on :8080.
-- `dist/` and `dist-server/` are build output; do not commit them (`.gitignore`).

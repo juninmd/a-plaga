@@ -1,149 +1,146 @@
-# A PRAGA — Zombie Plague 3D
+<div align="center">
 
-Jogo 3D multiplayer no navegador inspirado no **Zombie Plague 5.0** do
-[zplague-addons](https://github.com/juninmd/zplague-addons) (CS 1.6 / AMX Mod X).
+# A PRAGA
 
-> "A infecção tem voz." — identidade herdada do GAME_DESIGN.md dos addons.
+**Zumbis contra humanos em 3D, multiplayer, direto no navegador.**<br/>
+Inspirado no Zombie Plague 5.0 do CS 1.6: quem morre vira zumbi. Bots completam a sala até 8, então dá para jogar sozinho.
 
-## Prints atuais
+[![Validate](https://img.shields.io/github/actions/workflow/status/juninmd/a-plaga/validate.yml?style=flat-square&label=validate)](https://github.com/juninmd/a-plaga/actions/workflows/validate.yml)
+[![Three.js](https://img.shields.io/badge/Three.js-0.187-000000?style=flat-square&logo=threedotjs)](https://threejs.org)
+[![TypeScript](https://img.shields.io/badge/TypeScript-7-3178c6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Node](https://img.shields.io/badge/Node-24-5fa04e?style=flat-square&logo=nodedotjs&logoColor=white)](https://nodejs.org)
 
-![Partida em andamento com HUD, viewmodel e zumbis](docs/screenshots/atual-game.png)
+[Rodar](#rodar-agora) · [Controles](#controles) · [Salas](#salas-online) · [Como funciona](#como-funciona) · [Hospedar](docs/ONLINE.md) · [Mecânicas](docs/MECANICAS.md)
 
-![Menu inicial com sala pública e código privado](docs/screenshots/atual-menu.png)
+<img src=".github/assets/screenshots/jogo.png" alt="Humano com M4A1 num corredor do mapa à noite, com radar, vida, munição e um zumbi à frente" width="860" />
 
-## Como jogar
+</div>
 
-Abra o link, digite seu nome e entre. O servidor roda 20 ticks/s com
-autoridade total; bots (com pathfinding A* no mapa) preenchem até 8 jogadores.
+> "A infecção tem voz." Identidade herdada do GAME_DESIGN.md dos [zplague-addons](https://github.com/juninmd/zplague-addons).
 
-- **WASD** mover · **Mouse** mirar · **Clique** atirar · **Botão direito** zoom (AWP)
-- **Ctrl/C** agachar · **Espaço** pular · **R** recarregar · **E** habilidade · **F** lanterna
-- **1/2/3** ou roda do mouse trocar arma · **B** menu de compra · **Tab** placar · **Enter** chat
-- Celular: analógico esquerdo move, arrastar na direita mira, botões de tiro/pulo/agachar/recarga/habilidade/troca
-
-### Jogar online
-
-Na tela inicial: **JOGAR AGORA** entra na sala pública mais cheia (abre outra se lotar),
-a lista mostra as salas públicas, **+ SALA PRIVADA** gera um código de 5 letras e o
-link `?sala=CODIGO` (clique no código no HUD para copiar). Cada sala é uma partida
-independente (rounds, bots e física próprios, até 10 humanos). O HUD mostra o ping;
-se a conexão cair o cliente reconecta sozinho na mesma sala. Hospedagem: ver `docs/ONLINE.md`.
-
-### Rodar localmente
+## Rodar agora
 
 Requer Node.js 24 e npm.
 
 ```bash
-npm ci                 # instala dependências do package-lock.json
-
-npm run dev            # cliente Vite em :5173 (proxy de /ws e /rooms para :8080)
-npm start              # em outro terminal: servidor em :8080 (precisa de npm run build antes)
-npm run build          # gera dist/ (cliente) e dist-server/ (Node)
-npm run typecheck      # typecheck do cliente e do servidor
-npm test               # Vitest (suíte completa de testes)
+npm ci          # instala pelo package-lock.json
+npm run play    # build + servidor; imprime http://<IP-do-PC>:8080
 ```
 
-Para jogar localmente no navegador, abra `http://localhost:5173` com `npm run dev`
-e o servidor rodando em `:8080`, ou rode `npm run build && npm start` e abra
-`http://localhost:8080`. O servidor também expõe `GET /health` (JSON com salas e
-jogadores conectados) e `GET /rooms` (lista pública de salas). Variáveis de
-ambiente opcionais: `PORT` (padrão `8080`), `MAX_CONN_PER_IP` (padrão `8`) e
-`MAX_CONN_TOTAL` (padrão `300`).
+Abra `http://localhost:8080`, digite um nome e entre. O endereço com o IP serve para outro PC ou celular da mesma rede Wi‑Fi. Se não abrir, libere a porta 8080 no firewall (no Windows, o `node.exe`).
 
-### Jogar no celular (rede local)
+## Tour
+
+| | |
+|---|---|
+| <img src=".github/assets/screenshots/zumbi.png" alt="Primeira pessoa do zumbi, com braços apodrecidos e garras" /> | <img src=".github/assets/screenshots/menu.png" alt="Menu com nome, botão jogar agora e salas online sobre o mapa" /> |
+| **Jogue dos dois lados.** Morreu para a horda, volta com garras e 3000 de vida. | **Entre em segundos.** Nome, sala pública ou código privado, sem conta. |
+| <img src=".github/assets/screenshots/compra.png" alt="Menu de compra com AK-47, M4A1, AWP e M249" /> | <img src=".github/assets/screenshots/placar.png" alt="Placar da rodada com lado, abates, infecções e mortes" /> |
+| **Compra estilo CS** <kbd>B</kbd>. Armas grátis no spawn; itens extras custam ammo packs. | **Placar** <kbd>Tab</kbd>. Abates, infecções e mortes de cada lado. |
+
+**No celular**, em paisagem, com analógico e botões de toque:
+
+<img src=".github/assets/screenshots/celular.png" alt="Jogo no celular com analógico à esquerda, botões de ação à direita, vida e munição embaixo" width="760" />
+
+### Classes
+
+![Cinco classes humanas e o Survivor lado a lado](.github/assets/screenshots/humanos.png)
+
+| Humano | Vida | Habilidade (<kbd>E</kbd>) |
+|---|---|---|
+| Assault | 100 | Granada de fogo |
+| Médico | 100 | Cura 50 HP dos aliados em área |
+| Heavy | 250 | Rage: +50% de velocidade por 5 s |
+| Fantasma | 100 | Invisível por 5 s |
+| Doom Slayer (nível 8) | 120 | Berserk: +60% de velocidade por 4 s |
+
+![Sete classes de zumbi e o Nemesis lado a lado](.github/assets/screenshots/zumbis.png)
+
+| Zumbi | Vida | Marca |
+|---|---|---|
+| Clássico | 3000 | Equilibrado |
+| Runner | 1200 | Frenesi de velocidade |
+| Tank | 4000 | Salto com choque |
+| Boomer | 1500 | Explode ao morrer |
+| Smoker | 2500 | Puxa com a língua |
+| Spitter | 2000 | Ácido em área |
+| Witch | 3000 | Garra de 200 |
+
+As rodadas sorteiam entre 7 modos, sem repetir o anterior: Infection, Multi, Swarm, Nemesis, Survivor, Plague e Armageddon. Regras, economia, arsenal e física: [docs/MECANICAS.md](docs/MECANICAS.md).
+
+## Controles
+
+| Ação | Tecla | Ação | Tecla |
+|---|---|---|---|
+| Mover | <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> | Habilidade | <kbd>E</kbd> |
+| Mirar e atirar | mouse, clique | Lanterna | <kbd>F</kbd> |
+| Zoom (AWP) | botão direito | Trocar arma | <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> ou roda |
+| Pular | <kbd>Espaço</kbd> | Comprar | <kbd>B</kbd> |
+| Agachar | <kbd>Ctrl</kbd> ou <kbd>C</kbd> | Placar | <kbd>Tab</kbd> |
+| Recarregar | <kbd>R</kbd> | Chat | <kbd>Enter</kbd> |
+
+No celular: o lado esquerdo move, arrastar no direito mira, e os botões atiram, pulam, agacham, recarregam, trocam de arma e usam a habilidade. PC fraco: `?fx=0` no endereço desliga os efeitos.
+
+## Salas online
+
+- **Jogar agora** entra na sala pública mais cheia e abre outra se lotar.
+- **Criar sala privada** gera um código de 5 letras e o link `?sala=CODIGO`; clique no código no HUD para copiar.
+- Cada sala é uma partida própria, com até 10 humanos. São até 24 salas por servidor.
+- Se a conexão cair, o cliente volta sozinho para a mesma sala.
+
+## Como funciona
+
+O servidor decide tudo, 20 vezes por segundo. O cliente prevê o próprio movimento com o mesmo código do servidor e corrige a diferença.
+
+```mermaid
+flowchart LR
+  subgraph Navegador["Navegador (src/client)"]
+    I[input.ts / touch.ts] --> P[predict.ts]
+    P --> R[render/ com Three.js]
+    N[net.ts] --> IN[interp.ts] --> R
+    N --> H[hud.ts / shop.ts]
+  end
+  subgraph Servidor["Node (src/server)"]
+    W[index.ts: HTTP e /ws] --> L[lobby.ts: salas]
+    L --> G[game.ts: 20 ticks/s]
+    G --> C[combat.ts, abilities.ts, rounds.ts]
+    B[bots.ts + nav.ts] --> G
+  end
+  I -- "input" --> W
+  G -- "snapshot" --> N
+  M[["src/shared: mapa, movimento, armas, protocolo"]] -.-> P
+  M -.-> G
+```
+
+| Rota | Uso |
+|---|---|
+| `/` | cliente compilado (`dist/`) |
+| `/ws` | WebSocket do jogo |
+| `/rooms` | salas públicas em JSON |
+| `/health` | estado, número de salas e de jogadores |
+
+| Variável | Padrão | Uso |
+|---|---|---|
+| `PORT` | `8080` | porta do servidor |
+| `MAX_CONN_PER_IP` | `8` | conexões por IP |
+| `MAX_CONN_TOTAL` | `300` | conexões no total |
+
+## Desenvolver
 
 ```bash
-npm run play      # build + servidor; imprime http://<IP-do-PC>:8080
+npm ci                 # dependências
+npm run build          # dist-server/ (Node) e dist/ (cliente)
+npm start              # servidor em :8080; precisa do build
+npm run dev            # em outro terminal: cliente Vite em :5173, com proxy para :8080
+npm test               # Vitest
+npm run typecheck      # cliente e servidor
 ```
 
-Abra o endereço impresso no navegador do celular (mesma rede Wi‑Fi, tela em
-paisagem). Em Windows, libere o `node.exe` no firewall para conexões de entrada;
-em Linux/macOS, permita a porta `8080` no firewall da máquina.
+Com `npm run dev`, `/dev-viewer.html` mostra as classes e `/dev-viewmodel.html?w=m4a1&c=assault` a primeira pessoa (`team=zombie&w=claws` para o zumbi).
 
-## HUD, mapa e viewmodel (visual)
+## Publicação
 
-- **HUD v2**: layout em painéis chanfrados (fonte Rajdhani), radar circular rotativo (aliados sempre, inimigos por proximidade),
-  bússola, placar de round com contagem de zumbis/humanos, vida/colete em barras segmentadas com "fantasma" de dano,
-  anel de habilidade, munição com pips do carregador, aviso de recarga e slots com nome da arma.
-- **Mapa à noite**: texturas PBR (Poly Haven, CC0), céu estrelado com lua (HDRI `moonlit_golf` convertido) e luar com sombras;
-  72 lanternas de parede (laranja, holofotes frios nos spawns humanos, vermelho/verde tóxico nos zumbis), fogueiras em barris,
-  letreiros de néon e brilho/bloom. Um pool fixo de PointLights reais segue as fontes mais próximas (o número de luzes do shader
-  nunca muda). **F** liga/desliga a lanterna do humano. Props 3D (barris, pneus, sacos de cimento, galões) ao pé das paredes. Desktop: AO (GTAO) + bloom leve e MSAA;
-  `?fx=0` desliga o pós-processamento (mobile já vem desligado).
-- **Viewmodel**: passe de render próprio (FOV 62, depth limpo — a arma não atravessa parede), inércia por mola amortecida ao
-  mover o mouse, inclinação ao andar de lado, pose de corrida, impacto ao pousar, fumaça do cano e recarga em fases
-  (mão esquerda troca o carregador no tempo real da arma).
-
-## Arsenal (CS 1.6)
-
-Armas são grátis no menu **B** (compra só no spawn, como no CS): AK-47, M4A1,
-AWP (com zoom), MP5, XM1014, M3, M249 · Deagle, USP, Glock · faca. Precisão cai
-andando/pulando e melhora agachado; recuo acumula por rajada.
-
-## Mecânicas herdadas dos addons
-
-- **Rounds com modos sorteados** (sem repetir consecutivo, como
-  `zp_prevent_consecutive_modes`): Infection, Multi, Swarm, Nemesis, Survivor,
-  Plague, Armageddon.
-- **Infecção**: 1º zumbi com Fúria (+30% speed, +25% dano por 10s), humano morto
-  vira zumbi no respawn, último humano recebe bônus de herói.
-- **7 classes zumbis**: Clássico, Runner (frenesi), Tank (salto+choque), Boomer
-  (explode ao morrer), Smoker (língua puxa), Spitter (ácido em área), Witch
-  (garra 200).
-- **5 classes humanas**: Assault, Médico (cura área), Heavy (250HP, rage),
-  Fantasma (invisível), Doom Slayer (berserk, nível 8).
-- **Itens extras (menu B)**: adrenalina, medkit, granada de fogo, granada de
-  gelo, pipe bomb, colete, instinto/regeneração/fúria/investida zumbi.
-- **Economia AP**: começa com 1000; kill +3AP (zumbi)/+2AP (humano), dano 1/500,
-  infecção +1, drop físico de ammo pack ao matar zumbi, vitória +3.
-- **Movimento estilo Source/CS**: fricção, aceleração no ar (air-strafe), teto anti-bhop 1,2×, coyote time,
-  pulo só na borda de subida. Servidor e cliente usam o mesmo `stepMovement`.
-- **Física**: granadas quicam/rolam em paredes e caixas (`src/shared/bounce.ts`), cuspe do Spitter explode no impacto;
-  no cliente cartuchos de latão e destroços de explosão são corpos rígidos que colidem com o mapa, e cadáveres
-  deslizam/tombam na direção do golpe.
-- **Knockback por arma** com multiplicador por classe (Tank/Nemesis quase imunes).
-- **"A Praga" narra**: mensagens em 1ª pessoa com humor brasileiro nos eventos.
-- **Killstreaks**: 3 IMPAREÁVEL, 5 DOMINADOR, 7 DEUS DO ZP.
-
-## Stack
-
-- Cliente: TypeScript + Three.js + Vite
-- Servidor: Node.js + `ws`, loop 20Hz autoritativo (movimento, colisão AABB,
-  hitscan com LOS, projéteis, respawn com delay)
-- Testes: Vitest (física, raycast, rounds, modos, infecção, salas, loadout)
-- Estrutura: `src/client/` (renderização, input, HUD, lobby), `src/server/`
-  (WebSocket, salas, bots, limites por IP), `src/shared/` (mapa, física e
-  protocolo usados pelos dois lados), `test/` e `scripts/`
-
-## Comandos
-
-```bash
-npm run dev          # cliente (Vite em :5173, proxy /ws e /rooms para :8080)
-npm run build        # tsc server + vite build
-npm start            # servidor em :8080 (serve dist/ + /ws)
-npm test             # vitest
-npm run typecheck    # typecheck client + server
-npm run play         # build + servidor, imprime o endereço da rede local
-npm run start:lan    # só o servidor de rede local (usado por play)
-```
-
-## CI
-
-Workflows em `.github/workflows/` usam os reusables do `juninmd/base-actions@main`:
-
-- `validate.yml` — build, typecheck e testes em `pull_request` e push (`reusable-validate.yml`)
-- `sast.yml` — SAST no filesystem (`reusable-sast.yml`)
-- `security.yml` — varredura de segredos no histórico (`reusable-security-scan.yml`)
-- `comments-scan.yml` — segredos em issues, PRs, reviews e comentários (`reusable-comments-scan.yml`)
-- `deploy.yml` — build e push da imagem para o GHCR
-
-Todos os workflows declaram `permissions:` explícito e `concurrency` nos fluxos de PR; actions de terceiros ficam fixadas por SHA.
-
-## Deploy
-
-Imagem `ghcr.io/juninmd/a-plaga:latest` via GitHub Actions; manifests no repo
-`juninmd/app-charts` (pasta `a-plaga/`), ingress Traefik + wildcard TLS
-(`*.antonio-code.duckdns.org`).
+O push em `master` publica `ghcr.io/juninmd/a-plaga:latest` (`deploy.yml`). Os manifests Kubernetes ficam em `juninmd/app-charts`, pasta `a-plaga/`. Outras hospedagens e limites: [docs/ONLINE.md](docs/ONLINE.md). A CI usa os workflows de `juninmd/base-actions`: validação, SAST e varredura de segredos.
 
 ## Créditos
 
