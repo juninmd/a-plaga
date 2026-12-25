@@ -526,11 +526,6 @@ canvas { display: block; }
 #btn-shop { left: calc(50% - 60px); top: calc(64px + var(--sa-t)); }
 #btn-score { left: calc(50% + 12px); top: calc(64px + var(--sa-t)); }
 
-body.mobile #hud-right { bottom: calc(340px + var(--sa-b)); }
-body.mobile #hud-left { bottom: calc(220px + var(--sa-b)); }
-body.mobile #chat-box { width: 44vw; }
-body.mobile .vital { font-size: 34px; }
-body.mobile #ammo-cur { font-size: 38px; }
 body.mobile #round-time { font-size: 24px; }
 
 #rotate-hint {
@@ -722,10 +717,31 @@ body.mobile #round-time { font-size: 24px; }
 #slots .slot.active { background: var(--accent); color: #111; border-color: var(--accent); text-shadow: none; }
 #slots .slot.active i { color: #111; }
 
-body.mobile #radar-wrap { width: 120px; height: 120px; }
-body.mobile #compass { display: none; }
-body.mobile .vital { min-width: 110px; }
-body.mobile .vital .vnum { font-size: 30px; }
+/* Celular: vida e munição na faixa livre abaixo do analógico e dos botões, chat logo acima dela
+   e avisos entre os botões do topo e a mira.
+   Medido para paisagem de 360 a 430 px de altura — subir estes painéis os põe sobre o $, ou para fora da tela. */
+body.mobile #radar-wrap { width: 92px; height: 92px; }
+body.mobile #hud-top-left { gap: 3px; }
+body.mobile #compass, body.mobile #mag-pips, body.mobile #weapon-name { display: none; }
+body.mobile #hud-left { position: static; }
+body.mobile #vitals { position: absolute; left: calc(14px + var(--sa-l)); bottom: calc(6px + var(--sa-b)); gap: 8px; align-items: center; }
+body.mobile .vital { min-width: 100px; padding-block: 5px; }
+body.mobile .vital .vic { width: 24px; height: 24px; }
+body.mobile .vital .vnum { font-size: 28px; }
+body.mobile #ability-ring { width: 40px; height: 40px; }
+body.mobile #chat-box { position: absolute; left: calc(190px + var(--sa-l)); right: calc(270px + var(--sa-r)); bottom: calc(52px + var(--sa-b)); width: auto; }
+body.mobile #chat-log { font-size: 12px; }
+body.mobile #chat-log .line:nth-last-child(n + 3) { display: none; }
+body.mobile #hud-right { flex-flow: row wrap; justify-content: flex-end; align-items: center; gap: 0 12px; max-width: 46vw; bottom: calc(6px + var(--sa-b)); }
+body.mobile #ammo-cur { font-size: 40px; }
+body.mobile .ammo-sep, body.mobile #ammo-res { font-size: 22px; }
+body.mobile #slots { margin-top: 0; }
+body.mobile #reload-hint { width: 100%; }
+body.mobile #spawn-hint { top: calc(116px + var(--sa-t)); bottom: auto; font-size: 13px; letter-spacing: 1px; padding: 3px 18px; white-space: nowrap; }
+body.mobile #hud-center { top: calc(142px + var(--sa-t)); white-space: nowrap; }
+body.mobile #hud-center .big { font-size: 30px; letter-spacing: 4px; }
+body.mobile #hud-center .mode { font-size: 12px; margin-top: 0; }
+body.mobile #streak-banner { top: calc(142px + var(--sa-t)); font-size: 24px; white-space: nowrap; }
 body.mobile #ability-info { display: none; }
 body.mobile #round-info .team { min-width: 60px; font-size: 22px; padding: 0 10px; }
 @media (max-width: 760px) { #compass { display: none; } #slots .slot em { display: none; } #slots .slot { min-width: 30px; } }
