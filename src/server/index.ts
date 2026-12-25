@@ -1,8 +1,9 @@
 import { createServer, type IncomingMessage } from "node:http";
-import { readFile, stat } from "node:fs/promises";
+import { stat } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { decodeRequestPath, mimeType, resolveInside } from "./staticPath.js";
+import { StaticFiles } from "./staticFile.js";
+import { decodeRequestPath, resolveInside } from "./staticPath.js";
 import { clientIp } from "./clientIp.js";
 import { WebSocketServer, WebSocket } from "ws";
 import { Lobby, MAIN_ROOM, type Room } from "./lobby.js";
@@ -14,6 +15,7 @@ const PORT = Number(process.env.PORT ?? 8080);
 const DIST = join(import.meta.dirname, "..", "..", "dist");
 
 const lobby = new Lobby(botBrain);
+const files = new StaticFiles();
 
 // ===== HTTP estático =====
 
@@ -53,14 +55,14 @@ const server = createServer(async (req, res) => {
         res.end("a-plaga: build em andamento...");
         return;
       }
-      const body = await readFile(idx);
-      res.writeHead(200, { "content-type": mimeType("index.html") });
-      res.end(body);
+      const fallback = await files.respond(idx, "/index.html", req.headers);
+      res.writeHead(fallback.status, fallback.headers);
+      res.end(fallback.body);
       return;
     }
-    const body = await readFile(file);
-    res.writeHead(200, { "content-type": mimeType(file) });
-    res.end(body);
+    const found = await files.respond(file, path, req.headers);
+    res.writeHead(found.status, found.headers);
+    res.end(found.body);
   } catch {
     res.writeHead(500);
     res.end("internal error");
