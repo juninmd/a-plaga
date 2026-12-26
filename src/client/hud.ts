@@ -280,6 +280,14 @@ export function toggleScore(open?: boolean) {
   if (next) renderScore();
 }
 
+/** Botão e toque fora do cartão fecham o placar: no celular ele cobre o botão que o abriu. */
+export function setupScore() {
+  $("score-close").addEventListener("click", () => toggleScore(false));
+  $("scoreboard").addEventListener("click", (e) => {
+    if (e.target === e.currentTarget) toggleScore(false);
+  });
+}
+
 export function renderScore() {
   const snap = state.snapshot;
   if (!snap) return;
