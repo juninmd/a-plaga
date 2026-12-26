@@ -1,0 +1,179 @@
+/* ===== Tela inicial: painel à esquerda sobre o mapa vivo (menuScene.ts) ===== */
+
+:root {
+  --bone: #e9ecdf;
+  --bone-dim: rgba(233, 236, 223, 0.72);
+  --toxin: #8dff3d;
+  --ink: #080c0a;
+  /* Barlow desenha melhor ç e ã do que a Rajdhani do HUD */
+  --font-menu: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-title: "Big Shoulders Display", "Rajdhani", Impact, sans-serif;
+}
+
+#menu {
+  --cut: 0;
+  align-items: stretch;
+  justify-content: flex-start;
+  padding: max(24px, var(--sa-t)) max(24px, var(--sa-r)) max(24px, var(--sa-b)) max(24px, var(--sa-l));
+  overflow-y: auto;
+  touch-action: pan-y;
+  color: var(--bone);
+  font-family: var(--font-menu);
+  backdrop-filter: none;
+  background: linear-gradient(90deg, rgba(8, 12, 10, 0.94) 0, rgba(8, 12, 10, 0.8) 30%, rgba(8, 12, 10, 0) 62%);
+}
+/* Corte entre os planos da câmera: escurece só o cenário, o painel fica por cima */
+#menu::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--ink);
+  opacity: var(--cut);
+}
+
+.home {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  width: min(400px, 100%);
+  margin: auto 0 auto clamp(0px, 4vw, 72px);
+}
+
+.brand { position: relative; }
+.brand .emblem { display: block; width: 72px; height: 72px; margin: 0 0 14px -5px; }
+.brand h1 {
+  font-family: var(--font-title);
+  font-size: clamp(76px, 9.4vw, 124px);
+  font-weight: 900;
+  line-height: 0.82;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.brand p { margin-top: 14px; font-size: 19px; font-weight: 500; color: var(--bone-dim); }
+
+#menu input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid rgba(233, 236, 223, 0.28);
+  border-radius: 4px;
+  background: rgba(8, 12, 10, 0.72);
+  color: var(--bone);
+  font: 600 18px var(--font-menu);
+  outline: none;
+  user-select: text;
+  -webkit-user-select: text;
+}
+#menu input::placeholder { color: rgba(233, 236, 223, 0.55); }
+#menu input:focus { border-color: var(--toxin); }
+
+#menu button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 4px;
+  font: 700 17px var(--font-menu);
+  cursor: pointer;
+}
+#menu button:focus-visible { outline: 2px solid var(--toxin); outline-offset: 3px; }
+#menu button:disabled { opacity: 0.55; cursor: default; }
+
+.play { display: grid; gap: 8px; }
+.play label { font-size: 15px; font-weight: 600; color: var(--bone-dim); }
+#menu #join-btn {
+  min-height: 60px;
+  margin-top: 4px;
+  background: var(--toxin);
+  color: var(--ink);
+  font-size: 24px;
+  transition: background 0.15s;
+}
+#menu #join-btn:hover { background: #b4ff7d; }
+
+#menu button.ghost { padding: 0 14px; background: rgba(233, 236, 223, 0.1); color: var(--bone); }
+#menu button.ghost:hover { background: rgba(233, 236, 223, 0.2); }
+
+.lobby-head { display: flex; justify-content: space-between; align-items: center; }
+.lobby-head h2 { font-size: 17px; font-weight: 700; }
+#menu #rooms-refresh { width: 44px; padding: 0; margin-right: -12px; background: none; font-size: 20px; }
+.rooms-list { max-height: 172px; overflow-y: auto; border-top: 1px solid rgba(233, 236, 223, 0.2); }
+.room-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(233, 236, 223, 0.2);
+}
+.room-row .rname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 18px; font-weight: 600; }
+.room-row .rname small { display: block; overflow: hidden; text-overflow: ellipsis; font-size: 14px; font-weight: 500; color: var(--bone-dim); }
+.room-row .rcount { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.room-row .rcount.full { color: #ff8a65; }
+.room-empty { padding: 14px 0; font-size: 16px; color: var(--bone-dim); }
+.lobby-actions { display: flex; gap: 8px; margin-top: 12px; }
+#menu #create-room-btn { flex: 1; padding: 0 10px; white-space: nowrap; }
+.code-join { display: flex; gap: 8px; min-width: 0; }
+#menu .code-join input { width: 96px; padding: 0 10px; min-height: 44px; text-transform: uppercase; letter-spacing: 0.06em; }
+.lobby-error { margin-top: 10px; font-size: 16px; font-weight: 600; color: #ff9d8f; }
+
+.controls {
+  position: fixed;
+  right: calc(32px + var(--sa-r));
+  bottom: calc(28px + var(--sa-b));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px 18px;
+  max-width: min(520px, 44vw);
+  font-size: 15px;
+  font-weight: 600;
+  text-shadow: 0 1px 4px #000;
+}
+.controls kbd {
+  display: inline-block;
+  min-width: 22px;
+  margin-right: 3px;
+  padding: 1px 6px;
+  border: 1px solid rgba(233, 236, 223, 0.45);
+  border-radius: 3px;
+  background: rgba(8, 12, 10, 0.7);
+  font: 700 13px var(--font-menu);
+  text-align: center;
+}
+
+/* Tela baixa (celular deitado): marca + jogar de um lado, salas do outro */
+@media (max-height: 560px) {
+  #menu { background: linear-gradient(90deg, rgba(8, 12, 10, 0.86) 0, rgba(8, 12, 10, 0.62) 46%, rgba(8, 12, 10, 0.86) 100%); }
+  .home {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "brand lobby" "play lobby";
+    gap: 14px 40px;
+    align-items: end;
+    width: min(860px, 100%);
+    margin: auto;
+  }
+  .brand { grid-area: brand; display: grid; grid-template-columns: auto 1fr; column-gap: 14px; align-items: center; }
+  .brand .emblem { width: 64px; height: 64px; margin: 0; }
+  .brand h1 { font-size: 68px; }
+  .brand p { grid-column: 1 / -1; margin-top: 10px; font-size: 17px; }
+  .play { grid-area: play; }
+  #menu #join-btn { min-height: 54px; }
+  .lobby { grid-area: lobby; align-self: center; }
+  .rooms-list { max-height: 134px; }
+  .controls { display: none; }
+}
+
+/* Celular em pé */
+@media (max-width: 700px) and (min-height: 561px) {
+  #menu { background: linear-gradient(180deg, rgba(8, 12, 10, 0) 0, rgba(8, 12, 10, 0.88) 56%); flex-direction: column; }
+  .home { width: 100%; margin: auto 0 0; gap: 22px; }
+  .brand h1 { font-size: clamp(76px, 26vw, 118px); }
+  .controls { position: static; }
+  #tip-desktop { display: none; }
+  #tip-touch { max-width: none; margin-top: 14px; justify-content: flex-start; color: var(--bone-dim); }
+}
+
+/* O aviso de girar o aparelho só vale dentro da partida: em pé dá para digitar o nome e escolher a sala */
+#menu:not(.hidden) ~ #rotate-hint { display: none; }

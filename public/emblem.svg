@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="A Praga">
+  <!-- Máscara de gás: uma lente humana apagada e trincada, a outra já infectada -->
+  <path fill="#e9ecdf" d="M32 3C16.500 3 6 14 6 28.500c0 9 4 15.500 10.500 19.500L20 59c.4 1.200 1.500 2 2.800 2h18.400c1.300 0 2.400-.8 2.800-2l3.500-11C54 44 58 37.500 58 28.500 58 14 47.500 3 32 3Z"/>
+  <path fill="#c3c9b6" d="M32 3c-1.400 0-2.700.1-4 .3v13.200h8V3.300C34.700 3.100 33.400 3 32 3Z"/>
+  <circle cx="20" cy="28" r="10.500" fill="#0b100d"/>
+  <circle cx="44" cy="28" r="10.500" fill="#0b100d"/>
+  <circle cx="44" cy="28" r="6.500" fill="#8dff3d"/>
+  <circle cx="44" cy="28" r="2.300" fill="#0b100d"/>
+  <path d="m14.500 22 5 5-2.500 3 5.500 5.500M19.500 27l6-3.500" fill="none" stroke="#e9ecdf" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="32" cy="48" r="9.500" fill="#0b100d"/>
+  <path d="M26.500 45h11M25.500 48.500h13M27.500 52h9" stroke="#8dff3d" stroke-width="1.900" stroke-linecap="round"/>
+</svg>

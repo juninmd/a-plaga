@@ -52,7 +52,7 @@ export function setupLobby(actions: LobbyActions) {
 
   const render = (rooms: RoomInfo[]) => {
     if (!rooms.length) {
-      show(`<div class="room-empty">Nenhuma sala pública — use JOGAR AGORA.</div>`);
+      show(`<div class="room-empty">Nenhuma sala pública. Toque em Jogar agora para abrir uma.</div>`);
       return;
     }
     show(rooms
@@ -61,7 +61,7 @@ export function setupLobby(actions: LobbyActions) {
         return `<div class="room-row">
           <div class="rname">${esc(r.name)}<small>${esc(r.code)} · ${esc(r.mode)} · ${PHASE_LABEL[r.phase] ?? esc(r.phase)}</small></div>
           <div class="rcount${full ? " full" : ""}">${r.players}/${r.max}</div>
-          <button class="ghost" data-code="${esc(r.code)}" aria-label="Entrar na sala ${esc(r.name)} (${r.players} de ${r.max})" ${full ? "disabled" : ""}>ENTRAR</button>
+          <button class="ghost" data-code="${esc(r.code)}" aria-label="Entrar na sala ${esc(r.name)} (${r.players} de ${r.max})" ${full ? "disabled" : ""}>Entrar</button>
         </div>`;
       })
       .join(""));
@@ -71,7 +71,7 @@ export function setupLobby(actions: LobbyActions) {
     try {
       render(await fetchRooms());
     } catch {
-      show(`<div class="room-empty">Servidor indisponível.</div>`);
+      show(`<div class="room-empty">Servidor indisponível. Tentando de novo em 5 s.</div>`);
     }
   };
 
