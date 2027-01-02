@@ -31,8 +31,16 @@ function setClass(id: string, cls: string, on: boolean) {
   $(id).classList.toggle(cls, on);
 }
 
+// Aspas também: esc() é usado dentro de atributos (aria-label/data-code no
+// lobby, com nome de sala vindo de outro jogador) — sem escapar a aspa, um
+// nome como `x" onmouseover="...` quebrava o atributo e injetava handler.
 export function esc(s: string): string {
-  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return s
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
 // ----- Vitals / arma / dinheiro -----
